@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>귀여운 학습자상 간이 테스트</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 기본 폰트 설정 */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc; /* 밝은 배경색 */
+        }
+        /* 메인 컨테이너 애니메이션 */
+        .quiz-container {
+            transition: opacity 0.5s ease-in-out;
+        }
+        /* 버튼 스타일 */
+        .quiz-button {
+            transition: all 0.2s;
+        }
+        .quiz-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#6366f1', // 인디고
+                        'secondary': '#facc15', // 호박색
+                        'accent': '#f472b6', // 핑크
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- 메인 퀴즈 컨테이너 -->
+    <div id="quizApp" class="quiz-container w-full max-w-lg bg-white rounded-xl shadow-2xl p-6 md:p-10 border border-gray-100">
+
+        <!-- 로딩/시작 화면 (IB 설명 추가 및 캐릭터 컨셉 적용) -->
+        <div id="startScreen" class="flex flex-col items-center justify-center text-center">
+            <!-- 큐브 아이콘 -->
+            <svg class="w-20 h-20 text-accent mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800 mb-4">나의 IB 학습자상은?</h1>
+            
+            <div class="bg-blue-50 p-4 rounded-lg mb-6 w-full text-left">
+                <p class="text-sm font-semibold text-primary mb-2">IB 학습자상이란?</p>
+                <p class="text-gray-700 text-sm leading-relaxed mb-4">
+                    IB(International Baccalaureate)는 학생들이 긍정적인 태도를 가지고 책임감 있게 행동하는 학습자로 성장하는 것을 목표로 합니다. 우리 모두 안에 있는 10가지 캐릭터를 찾아보세요!
+                </p>
+                <ul class="text-xs text-gray-700 space-y-1 pl-4 list-disc">
+                    <li>탐구하는 사람, 지식이 풍부한 사람</li>
+                    <li>생각하는 사람, 소통하는 사람</li>
+                    <li>원칙을 지키는 사람, 열린 마음을 가진 사람</li>
+                    <li>배려하는 사람, 도전하는 사람</li>
+                    <li>균형 잡힌 사람, 성찰하는 사람</li>
+                </ul>
+                <p class="text-gray-700 text-sm leading-relaxed mt-4 pt-2 border-t border-blue-200">
+                    이 간이 테스트는 위 IB 학습자상 중 당신의 주된 학습 태도를 중심으로 당신의 스타일을 알아봅니다.
+                </p>
+            </div>
+
+            <p class="text-gray-600 mb-8 text-lg">간단한 8가지 질문을 통해 당신의 주된 학습자 스타일을 확인해 보세요.</p>
+            <button onclick="startQuiz()" class="bg-primary text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 transition duration-300 quiz-button">
+                테스트 시작하기!
+            </button>
+        </div>
+
+        <!-- 퀴즈 화면 -->
+        <div id="questionScreen" class="hidden">
+            <p class="text-sm font-semibold text-accent mb-2" id="progressText">1/8</p>
+            <div class="h-2 bg-gray-200 rounded-full mb-6">
+                <div id="progressBar" class="h-full bg-primary rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+
+            <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-6" id="questionText">질문이 여기에 표시됩니다.</h2>
+
+            <div id="optionsContainer" class="space-y-4">
+                <!-- 옵션 버튼들이 여기에 삽입됩니다. -->
+            </div>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div id="resultScreen" class="hidden flex flex-col items-center text-center">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-primary mb-4">당신의 학습자상 결과는...</h2>
+
+            <!-- 결과 이미지 (Placeholder) -->
+            <img id="resultImage" src="" alt="결과 이미지" class="w-40 h-40 object-cover rounded-full shadow-lg border-4 border-accent mb-6">
+
+            <p class="text-2xl font-bold text-gray-700 mb-2" id="resultTitle"></p>
+            <p class="text-lg text-gray-600 mb-6" id="resultDescription"></p>
+
+            <div class="bg-indigo-50 p-4 rounded-xl w-full mb-8">
+                <p class="font-semibold text-primary">당신의 강점:</p>
+                <p class="text-sm text-gray-600" id="resultStrengths"></p>
+            </div>
+
+            <button onclick="resetQuiz()" class="bg-secondary text-gray-800 font-bold py-3 px-8 rounded-full shadow-lg hover:bg-yellow-500 transition duration-300 quiz-button">
+                다시 테스트하기
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 전역 상태 변수
+        let currentQuestionIndex = 0;
+        let scores = {
+            Creative: 0,
+            Collaborative: 0,
+            CriticalThinker: 0,
+            Resilient: 0,
+        };
+        const TOTAL_QUESTIONS = 8; // 질문 개수 업데이트
+
+        // DOM 요소 참조
+        const startScreen = document.getElementById('startScreen');
+        const questionScreen = document.getElementById('questionScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const resultImage = document.getElementById('resultImage');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultDescription = document.getElementById('resultDescription');
+        const resultStrengths = document.getElementById('resultStrengths');
+
+        // 퀴즈 질문 데이터 (8개로 확장)
+        const quizQuestions = [
+            {
+                question: "새로운 과제를 받으면 가장 먼저 무엇을 하나요?",
+                options: [
+                    { text: "독특하고 새로운 해결 방법을 상상합니다.", profile: "Creative" },
+                    { text: "팀원들과 함께 아이디어를 나눌 계획을 세웁니다.", profile: "Collaborative" },
+                    { text: "목표와 문제점을 분석하고 질문을 정리합니다.", profile: "CriticalThinker" },
+                    { text: "어렵더라도 포기하지 않고 끝까지 해낼 다짐을 합니다.", profile: "Resilient" },
+                ]
+            },
+            {
+                question: "친구가 어려움을 겪을 때 당신의 반응은?",
+                options: [
+                    { text: "기발한 아이디어로 상황을 전환시켜 줍니다.", profile: "Creative" },
+                    { text: "같이 이야기를 나누고 함께 해결책을 모색합니다.", profile: "Collaborative" },
+                    { text: "왜 이런 일이 발생했는지 원인부터 따져봅니다.", profile: "CriticalThinker" },
+                    { text: "괜찮다고, 포기하지 않으면 결국 이겨낼 거라고 격려합니다.", profile: "Resilient" },
+                ]
+            },
+            {
+                question: "공부나 일에 실수가 생겼을 때, 어떻게 대처하나요?",
+                options: [
+                    { text: "실수를 새로운 시도의 발판으로 삼습니다.", profile: "Creative" },
+                    { text: "팀이나 선생님께 상황을 공유하고 도움을 요청합니다.", profile: "Collaborative" },
+                    { text: "실수의 근본적인 원인을 철저하게 파악하려 합니다.", profile: "CriticalThinker" },
+                    { text: "좌절하지 않고 다음번엔 반드시 성공하겠다고 다짐합니다.", profile: "Resilient" },
+                ]
+            },
+            {
+                question: "수업 시간에 가장 흥미를 느끼는 순간은?",
+                options: [
+                    { text: "정해진 답이 없는 창작 활동을 할 때.", profile: "Creative" },
+                    { text: "모두가 협력하여 공동의 목표를 달성할 때.", profile: "Collaborative" },
+                    { text: "복잡한 개념을 논리적으로 분석하고 토론할 때.", profile: "CriticalThinker" },
+                    { text: "이전에는 몰랐던 어려운 지식을 마침내 이해했을 때.", profile: "Resilient" },
+                ]
+            },
+            {
+                question: "당신이 가장 중요하다고 생각하는 것은?",
+                options: [
+                    { text: "기존의 틀을 깨는 상상력.", profile: "Creative" },
+                    { text: "다양한 사람들과의 원활한 소통.", profile: "Collaborative" },
+                    { text: "사실과 논리에 기반한 객관적인 판단.", profile: "CriticalThinker" },
+                    { text: "어려움 속에서도 굽히지 않는 끈기.", profile: "Resilient" },
+                ]
+            },
+             // Q6 추가
+            {
+                question: "복잡한 문제의 해결책을 찾기 위해 가장 먼저 시도하는 것은?",
+                options: [
+                    { text: "다양한 자료와 정보를 수집하며 배경 지식을 쌓습니다.", profile: "CriticalThinker" },
+                    { text: "기존의 방법들을 조합하여 새로운 시나리오를 만들어봅니다.", profile: "Creative" },
+                    { text: "동료들의 의견을 듣고 함께 최선의 접근법을 결정합니다.", profile: "Collaborative" },
+                    { text: "일단 실행에 옮겨보고 실패하더라도 다시 시도하며 방법을 찾아냅니다.", profile: "Resilient" },
+                ]
+            },
+            // Q7 추가
+            {
+                question: "팀 프로젝트에서 아이디어를 낼 때, 당신의 역할은 주로 무엇인가요?",
+                options: [
+                    { text: "모두가 동의할 수 있는 합리적인 결론을 도출합니다.", profile: "CriticalThinker" },
+                    { text: "상상하지 못했던 엉뚱하고 재미있는 아이디어를 던집니다.", profile: "Creative" },
+                    { text: "모두의 의견을 경청하고 조율하여 하나의 계획으로 만듭니다.", profile: "Collaborative" },
+                    { text: "어려운 상황에서도 팀의 사기를 북돋아 끝까지 이끌고 갑니다.", profile: "Resilient" },
+                ]
+            },
+            // Q8 추가
+            {
+                question: "새로운 기술이나 지식을 배울 때 가장 중요하게 생각하는 것은?",
+                options: [
+                    { text: "새로운 분야라도 스스로 파고들어 전문가 수준으로 이해하는 집념.", profile: "Resilient" },
+                    { text: "지식을 어떻게 현실에 적용하여 혁신을 만들지 생각하는 창의력.", profile: "Creative" },
+                    { text: "지식의 근거와 출처를 확인하고 논리적 오류를 검토하는 비판력.", profile: "CriticalThinker" },
+                    { text: "함께 배우는 사람들과의 활발한 정보 공유 및 질문 교환.", profile: "Collaborative" },
+                ]
+            },
+        ];
+
+        // 학습자상 결과 데이터 (IB 특성 + 귀여운 캐릭터)
+        const profileResults = {
+            Creative: {
+                title: "✨ 아이디어 팡팡, 발명가 토끼 (생각하는 사람)",
+                description: "당신은 새로운 아이디어를 만들어내는 데 능숙하며, 평범한 것을 비범하게 만드는 마법을 가지고 있어요! 복잡한 문제도 창의적인 아이디어로 해결합니다.",
+                strengths: "상상력, 독창적인 문제 해결 능력, 창의성. 세상은 당신에게 커다란 스케치북입니다.",
+                image: "https://placehold.co/160x160/ffb6c1/ffffff?text=Idea+Bunny", // 핑크색 배경의 아이디어 토끼 (이미지 안정화)
+            },
+            Collaborative: {
+                title: "🤝 모두의 친구, 배려 곰 (소통하는 사람)",
+                description: "당신은 함께할 때 가장 빛나요! 다른 사람들과의 소통과 협업을 통해 시너지를 창출하며, 팀의 분위기를 이끌어갑니다.",
+                strengths: "공감 능력, 효과적인 의사소통, 팀워크, 배려심. 함께라면 무엇이든 즐겁게 해낼 수 있어요.",
+                image: "https://placehold.co/160x160/90ee90/ffffff?text=Bear+Hug", // 연두색 배경의 배려 곰 (이미지 안정화)
+            },
+            CriticalThinker: {
+                title: "🔍 따져보는 탐정 고양이 (탐구하는 사람)",
+                description: "당신은 눈앞의 정보를 그대로 받아들이지 않고, 논리적으로 분석하고 질문하며 본질을 파악합니다. 깊이 있는 지식을 쌓는 것을 좋아합니다.",
+                strengths: "논리적 사고, 분석력, 객관성, 문제의 핵심을 꿰뚫는 능력. 모든 것에 '왜?'를 던져보는 탐구심이 강합니다.",
+                image: "https://placehold.co/160x160/add8e6/ffffff?text=Cat+Detect", // 하늘색 배경의 탐정 고양이 (이미지 안정화)
+            },
+            Resilient: {
+                title: "💪 넘어져도 다시 일어나는 펭귄 (도전하는 사람)",
+                description: "어려움과 실패는 당신을 막을 수 없어요. 당신은 끊임없이 배우고 성장하는 강인한 끈기를 가졌습니다. 새로운 도전을 두려워하지 않습니다.",
+                strengths: "불굴의 의지, 긍정적인 태도, 회복 탄력성, 자기 주도 학습. 시련을 성장의 기회로 삼는 용감함이 있습니다.",
+                image: "https://placehold.co/160x160/ffd700/ffffff?text=Penguin+Up", // 황금색 배경의 펭귄 용기 (이미지 안정화)
+            },
+        };
+
+        /**
+         * 퀴즈를 초기화하고 시작 화면을 보여줍니다.
+         */
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            scores = {
+                Creative: 0,
+                Collaborative: 0,
+                CriticalThinker: 0,
+                Resilient: 0,
+            };
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            questionScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        /**
+         * 현재 질문을 화면에 표시합니다.
+         */
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizQuestions.length) {
+                showResult();
+                return;
+            }
+
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            
+            // 질문 텍스트 업데이트
+            questionText.textContent = currentQuestion.question;
+            
+            // 진행률 업데이트 (TOTAL_QUESTIONS 사용)
+            progressText.textContent = `${currentQuestionIndex + 1}/${TOTAL_QUESTIONS}`;
+            const percentage = ((currentQuestionIndex) / TOTAL_QUESTIONS) * 100;
+            progressBar.style.width = `${percentage}%`;
+
+
+            // 옵션 버튼 생성
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                button.className = 'w-full text-left bg-gray-50 text-gray-700 p-4 rounded-lg shadow-md hover:bg-indigo-100 border border-gray-200 font-medium quiz-button';
+                button.onclick = () => selectOption(option.profile);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        /**
+         * 옵션 선택 시 점수를 기록하고 다음 질문으로 넘어갑니다.
+         * @param {string} profileType 선택된 학습자상 유형
+         */
+        function selectOption(profileType) {
+            scores[profileType]++;
+            currentQuestionIndex++;
+            
+            // 마지막 질문이었다면 결과를 보여주고, 아니면 다음 질문 로드
+            if (currentQuestionIndex < quizQuestions.length) {
+                loadQuestion();
+            } else {
+                // 마지막 질문이었으므로 프로그레스 바 100% 채우기
+                progressBar.style.width = '100%';
+                setTimeout(showResult, 500); // 부드러운 전환을 위해 잠시 지연
+            }
+        }
+
+        /**
+         * 결과를 계산하고 화면에 표시합니다.
+         */
+        function showResult() {
+            questionScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            // 가장 높은 점수를 받은 학습자상 찾기
+            let maxScore = -1;
+            let resultProfile = 'Creative'; // 기본값 설정
+
+            for (const profile in scores) {
+                if (scores[profile] > maxScore) {
+                    maxScore = scores[profile];
+                    resultProfile = profile;
+                }
+            }
+
+            // 결과 데이터 설정
+            const resultData = profileResults[resultProfile];
+            resultImage.src = resultData.image;
+            resultTitle.textContent = resultData.title;
+            resultDescription.textContent = resultData.description;
+            resultStrengths.textContent = resultData.strengths;
+        }
+
+        /**
+         * 퀴즈를 재설정하고 시작 화면으로 돌아갑니다.
+         */
+        function resetQuiz() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            scores = {
+                Creative: 0,
+                Collaborative: 0,
+                CriticalThinker: 0,
+                Resilient: 0,
+            };
+        }
+
+        // 초기 시작
+        window.onload = () => {
+             // 페이지 로드 시 상태 확인 (StartScreen이 기본 상태)
+        };
+    </script>
+</body>
+</html>
